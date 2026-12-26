@@ -1,0 +1,14 @@
+# The native 4-bit mode on a model made by scripts/convert.sh. Set act-bits to "8" to compare the
+# same file without 4-bit activations.
+server:
+  port: 8000
+  kernels: rdna3_int4,libr3d,libgeneric,libavx
+models:
+  qwen3.8-27b:
+    model: /models/q38-27b-plain4.rad
+    max-num-seqs: 1
+    max-model-len: 32768
+    max-num-batched-tokens: 2048
+    kv-cache-dtype: i8
+    plugin-options:
+      rdna3_int4: { act-bits: "4" }

@@ -1,0 +1,12 @@
+# The 8-bit prefill kernel on a published rotated model. Run from a shell with RADIANCE_HOME set
+# as scripts/build.sh prints it:  build/bin/radiance --config 8bit.yaml
+server:
+  port: 8000
+  kernels: rdna3_int4,libr3d,libgeneric,libavx     # remove rdna3_int4 to compare without the add-on
+models:
+  qwen3.8-27b:
+    model: /models/qwen3.8-27b-iq4r-v4.rad
+    max-num-seqs: 1
+    max-model-len: 32768
+    max-num-batched-tokens: 2048
+    kv-cache-dtype: i8

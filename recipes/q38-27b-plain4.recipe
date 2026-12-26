@@ -1,0 +1,33 @@
+# q38-27b-plain4.recipe -- Qwen3.8-27B with a plain 4-bit rotated trunk.
+#
+# Every trunk linear holds the integers -8 .. 7 under a bf16 scale per (row, 128): the one weight
+# form the native 4-bit matrix instruction can multiply. scripts/convert.sh runs it on either of:
+#
+#   the original bf16 download        weights are rounded to nearest. Quick, and clearly less
+#                                     accurate: meant for a speed test.
+#   the folder gptq_radiance.py made  its weights are on this grid already, and `rule=search`
+#                                     finds the same codes again. This is the one to keep.
+#
+# Run rad-convert from the Radiance source folder: the embedding rule reads data/codebooks/.
+# Add --draft-model <Qwen3.8-27B-DFlash2 checkpoint> for the drafter; its rules are at the end.
+
+blk.*.attn_qg.weight             rtn   table=-8;-7;-6;-5;-4;-3;-2;-1;0;1;2;3;4;5;6;7 group=128 scale=bf16 transform=fwht128 rule=search
+blk.*.attn_k.weight              rtn   table=-8;-7;-6;-5;-4;-3;-2;-1;0;1;2;3;4;5;6;7 group=128 scale=bf16 transform=fwht128 rule=search
+blk.*.attn_v.weight              rtn   table=-8;-7;-6;-5;-4;-3;-2;-1;0;1;2;3;4;5;6;7 group=128 scale=bf16 transform=fwht128 rule=search
+blk.*.attn_output.weight         rtn   table=-8;-7;-6;-5;-4;-3;-2;-1;0;1;2;3;4;5;6;7 group=128 scale=bf16 transform=fwht128 rule=search
+blk.*.ssm_inz.weight             rtn   table=-8;-7;-6;-5;-4;-3;-2;-1;0;1;2;3;4;5;6;7 group=128 scale=bf16 transform=fwht128 rule=search
+blk.*.ssm_out.weight             rtn   table=-8;-7;-6;-5;-4;-3;-2;-1;0;1;2;3;4;5;6;7 group=128 scale=bf16 transform=fwht128 rule=search
+blk.*.ffn_gate_up.weight         rtn   table=-8;-7;-6;-5;-4;-3;-2;-1;0;1;2;3;4;5;6;7 group=128 scale=bf16 transform=fwht128 rule=search
+blk.*.ffn_down.weight            rtn   table=-8;-7;-6;-5;-4;-3;-2;-1;0;1;2;3;4;5;6;7 group=128 scale=bf16 transform=fwht128 rule=search
+output.weight                    rtn   codes=i8 group=128 scale=bf16 clamp=sym rule=search
+token_embd.weight                gptq  codes=u3 tcq=12 tcq_rows=256 tcq_lut=data/codebooks/iqr-tcq-L12-k3.txt group=128 scale=fp8_e4m3 scale2=f32 block2=*x* transform=fwht128
+
+# the drafter, as Radiance's own recipes quantise it (its curved table always runs at 8 bits)
+dflash.draft_head.weight         rtn   codes=u2 zero=u8 group=128 scale=f16 rule=search
+dflash.fc.weight                 rtn   table=-127;-97;-75;-58;-43;-30;-18;-6;6;18;30;43;58;75;97;127 group=128 scale=bf16 transform=fwht128 rule=search
+dflash.blk.*.attn_q.weight       rtn   table=-127;-97;-75;-58;-43;-30;-18;-6;6;18;30;43;58;75;97;127 group=128 scale=bf16 transform=fwht128 rule=search
+dflash.blk.*.attn_k.weight       rtn   table=-127;-97;-75;-58;-43;-30;-18;-6;6;18;30;43;58;75;97;127 group=128 scale=bf16 transform=fwht128 rule=search
+dflash.blk.*.attn_v.weight       rtn   table=-127;-97;-75;-58;-43;-30;-18;-6;6;18;30;43;58;75;97;127 group=128 scale=bf16 transform=fwht128 rule=search
+dflash.blk.*.attn_output.weight  rtn   table=-127;-97;-75;-58;-43;-30;-18;-6;6;18;30;43;58;75;97;127 group=128 scale=bf16 transform=fwht128 rule=search
+dflash.blk.*.ffn_gate_up.weight  rtn   table=-127;-97;-75;-58;-43;-30;-18;-6;6;18;30;43;58;75;97;127 group=128 scale=bf16 transform=fwht128 rule=search
+dflash.blk.*.ffn_down.weight     rtn   table=-127;-97;-75;-58;-43;-30;-18;-6;6;18;30;43;58;75;97;127 group=128 scale=bf16 transform=fwht128 rule=search
