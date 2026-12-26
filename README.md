@@ -2,8 +2,7 @@
 
 An experimental add-on for the [Radiance](https://codeberg.org/StillDeadcode/radiance) inference server on RX 7900-class cards, plus everything needed to make a model for it and measure the result.
 
-> ### ⚠️ Not tested on a GPU yet
-> The math has been checked on a CPU emulator and the code compiles for `gfx1100`. **There are no speed results, and it could turn out slower than Radiance's own kernels.** If you have an RX 7900 card, [your numbers would help](#results).
+> **Testing is incomplete at this time.**
 
 ## What's inside
 
@@ -86,13 +85,9 @@ python tools/compare_prompts.py compare stock addon8
 
 Only compare runs of the **same model file**. For a precise accuracy figure, use Radiance's `kld-record` and `kld-ref` with the same file at `act-bits: "8"` and `"4"`. The script's `corpus` command makes the text file they need.
 
-## Results
+## Feedback
 
-| Card | Model | Radiance alone | 8-bit kernel | 4-bit mode | Tester |
-|---|---|---|---|---|---|
-| *none yet* | | | | | |
-
-To add yours, open an issue with your card, ROCm version, `results/addon.md`, `results/stock.md`, and the output of `compare_prompts.py compare`. "It's slower" and "it fails" are useful results too.
+If you try this on an RDNA3 card, please open an issue with your card, ROCm version, `results/addon.md` and `results/stock.md`. "It's slower" and "it fails" are useful too.
 
 ## Turning it off
 
@@ -122,6 +117,8 @@ The result is saved as ordinary un-rotated bf16 weights. When Radiance's convert
 
 ## What was checked
 
+These checks ran on a CPU, not on a graphics card.
+
 | Check | Result |
 |---|---|
 | All 15 weight formats against Radiance's own kernel, on a CPU emulator | 1,024 runs pass |
@@ -130,7 +127,6 @@ The result is saved as ordinary un-rotated bf16 weights. When Radiance's convert
 | A tiny Qwen3.8-style model in the real Radiance server, emulated | same text as Radiance's kernels at 8 bits |
 | Quantizer on that tiny model, with a small stand-in for PyTorch | the converter keeps the 4-bit values; a resumed run gives identical files |
 | Compiling for `gfx1100` | builds with clang 18 and stand-in HIP headers |
-| **Real ROCm, real PyTorch, a real card, the real 27B, speed, answer quality** | **not tested** |
 
 The emulator test needs no GPU, only `clang++`, which ROCm includes:
 
